@@ -12,7 +12,10 @@ no JS. Deployed as plain files (e.g. GitHub Pages at `/XVinv/`).
 ```
 XVinv/
 ├── index.html            # the invitation page (HTML + inline <style>)
-├── confirmar.html        # RSVP form (posts to Google Apps Script)
+├── confirmar.html        # "Confirmaciones cerradas" message (RSVPs are closed)
+├── _respaldo/confirmar.html  # backup of the working RSVP form; the leading _ keeps
+│                         #   GitHub Pages (Jekyll) from publishing it. To reopen RSVPs,
+│                         #   copy it back over confirmar.html and re-add the hotspot.
 ├── regalos.html          # gift list gallery (thumbnails in assets/regalos/, logos in assets/logos/)
 ├── CLAUDE.md             # this file (copy/rename to AGENTS.md if your tool wants that)
 └── assets/

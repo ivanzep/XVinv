@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Confirma tu asistencia — Kyara</title>
-<meta name="description" content="Confirma tu asistencia a los XV Años de Kyara. 19 de diciembre de 2026, Jardín Blanc, Zona Río, Tijuana.">
-<meta property="og:title" content="Confirma tu asistencia — Kyara">
+<title>Confirmaciones cerradas — Kyara</title>
+<meta name="description" content="Las confirmaciones para los XV Años de Kyara están cerradas.">
+<meta property="og:title" content="Confirmaciones cerradas — Kyara">
 <meta property="og:image" content="assets/invitacion.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,147 +61,14 @@
   <h1>Kyara</h1>
   <div class="divider" aria-hidden="true">✦</div>
 
-  <section id="formSection">
-    <h2>Confirma tu asistencia</h2>
-    <p class="intro">Escribe el nombre de cada persona que asistirá.</p>
-
-    <form id="rsvp" novalidate>
-      <div id="guests"></div>
-      <div class="actions">
-        <button type="button" class="btn btn-ghost" id="add">+ Agregar otro invitado</button>
-        <button type="submit" class="btn btn-main" id="send">Confirmar →</button>
-      </div>
-      <p class="status" id="status" role="status" aria-live="polite"></p>
-    </form>
-  </section>
-
-  <section id="thanks" hidden>
-    <h2>¡Gracias!</h2>
-    <p class="intro">Tu asistencia fue registrada. ¡Nos vemos el 19 de diciembre!</p>
+  <section>
+    <h2>Confirmaciones cerradas</h2>
+    <p class="intro">Gracias a todos los que confirmaron su asistencia. ¡Nos vemos el 19 de diciembre!</p>
   </section>
 
   <a class="back" href="index.html">← Volver a la invitación</a>
 </main>
 
-<template id="guestTpl">
-  <fieldset class="guest">
-    <legend>Invitado <span class="n"></span></legend>
-    <div class="fields">
-      <div><label>Nombre<input type="text" name="nombre" autocomplete="given-name" required></label></div>
-      <div><label>Apellido<input type="text" name="apellido" autocomplete="family-name" required></label></div>
-    </div>
-    <button type="button" class="remove" hidden>Quitar invitado</button>
-  </fieldset>
-</template>
 
-<script>
-  // Paste the Web App URL from Google Apps Script (see apps-script.gs).
-  var ENDPOINT = "https://script.google.com/macros/s/AKfycbyRu2qU1ixUGwAXk7zAYfjDyDGGEvGWi8f9NdyRHQe4_C0DU9e8ezmA-jt7x-w_XTpEPQ/exec";
-
-  var guests = document.getElementById("guests");
-  var tpl = document.getElementById("guestTpl");
-  var statusEl = document.getElementById("status");
-  var sendBtn = document.getElementById("send");
-
-  function renumber() {
-    var rows = guests.querySelectorAll(".guest");
-    rows.forEach(function (row, i) {
-      row.querySelector(".n").textContent = i + 1;
-      row.querySelector(".remove").hidden = rows.length === 1;
-    });
-  }
-  function addGuest() {
-    var node = tpl.content.firstElementChild.cloneNode(true);
-    node.querySelector(".remove").addEventListener("click", function () {
-      node.remove(); renumber();
-    });
-    guests.appendChild(node);
-    renumber();
-    return node;
-  }
-  function norm(s) {
-    return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
-  }
-  function setStatus(msg, isError) {
-    statusEl.textContent = msg;
-    statusEl.className = "status" + (isError ? " error" : "");
-  }
-
-  addGuest();
-  document.getElementById("add").addEventListener("click", function () {
-    addGuest().querySelector("input").focus();
-  });
-
-  document.getElementById("rsvp").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var list = [];
-    var bad = null;
-    guests.querySelectorAll(".guest").forEach(function (row) {
-      var n = row.querySelector('[name="nombre"]'), a = row.querySelector('[name="apellido"]');
-      if (!n.value.trim() || !a.value.trim()) { bad = bad || (n.value.trim() ? a : n); return; }
-      list.push({ nombre: n.value.trim(), apellido: a.value.trim() });
-    });
-    if (bad) { setStatus("Por favor completa nombre y apellido de cada invitado.", true); bad.focus(); return; }
-    if (!ENDPOINT) { setStatus("El envío aún no está configurado.", true); return; }
-
-    // Same person twice in this form
-    var keys = {}, dupLocal = null;
-    list.forEach(function (g) {
-      var k = norm(g.nombre) + "|" + norm(g.apellido);
-      if (keys[k] && !dupLocal) dupLocal = g;
-      keys[k] = true;
-    });
-    if (dupLocal) { setStatus(dupLocal.nombre + " " + dupLocal.apellido + " está repetido en esta lista.", true); return; }
-
-    sendBtn.disabled = true;
-    setStatus("Enviando…");
-    var body = new URLSearchParams({ invitados: JSON.stringify(list) });
-    fetch(ENDPOINT, { method: "POST", body: body })
-      .then(function (r) { return r.text(); })
-      .then(function (txt) {
-        var res;
-        try { res = JSON.parse(txt); }
-        catch (err) {
-          // Older script versions just reply "ok" (saved, no duplicate info).
-          if (txt.trim() === "ok") res = { added: list, duplicates: [] };
-          else throw err;
-        }
-        var dups = res.duplicates || [];
-        if (!dups.length) {
-          document.getElementById("formSection").hidden = true;
-          document.getElementById("thanks").hidden = false;
-          return;
-        }
-        // Keep only the rows that were already registered so the guest can fix them.
-        var dupKeys = {};
-        dups.forEach(function (g) { dupKeys[norm(g.nombre) + "|" + norm(g.apellido)] = true; });
-        var rows = guests.querySelectorAll(".guest");
-        rows.forEach(function (row) {
-          var k = norm(row.querySelector('[name="nombre"]').value) + "|" + norm(row.querySelector('[name="apellido"]').value);
-          if (!dupKeys[k] && rows.length > 1) row.remove();
-        });
-        renumber();
-        var names = dups.map(function (g) { return g.nombre + " " + g.apellido; }).join(", ");
-        var okCount = (res.added || []).length;
-        setStatus((okCount ? "Se registraron " + okCount + " invitado(s). " : "") +
-          "Ya estaba registrado: " + names + ". Corrige el nombre o quítalo de la lista.", true);
-        sendBtn.disabled = false;
-      })
-      .catch(function (err) {
-        console.error(err);
-        // The reply may be unreadable (browser/CORS) even though the POST arrived.
-        // Resending is safe: the script skips names it already has.
-        fetch(ENDPOINT, { method: "POST", mode: "no-cors", body: body })
-          .then(function () {
-            document.getElementById("formSection").hidden = true;
-            document.getElementById("thanks").hidden = false;
-          })
-          .catch(function () {
-            sendBtn.disabled = false;
-            setStatus("No se pudo enviar. Intenta de nuevo.", true);
-          });
-      });
-  });
-</script>
 </body>
 </html>
