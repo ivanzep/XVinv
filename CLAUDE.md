@@ -16,6 +16,8 @@ XVinv/
 ├── _respaldo/confirmar.html  # backup of the working RSVP form; the leading _ keeps
 │                         #   GitHub Pages (Jekyll) from publishing it. To reopen RSVPs,
 │                         #   copy it back over confirmar.html and re-add the hotspot.
+├── fotos/index.html      # guest photo upload page → Dropbox file request. Hidden on purpose:
+│                         #   not linked from any page, noindex. Shared by its URL /XVinv/fotos/
 ├── regalos.html          # gift list gallery (thumbnails in assets/regalos/, logos in assets/logos/)
 ├── CLAUDE.md             # this file (copy/rename to AGENTS.md if your tool wants that)
 └── assets/
