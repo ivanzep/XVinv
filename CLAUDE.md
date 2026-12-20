@@ -4,6 +4,13 @@ Instructions for any AI agent or developer editing this folder. The goal of ever
 edit: **the page must still look exactly like the printed invitation.** Change only
 what the request asks for.
 
+> **Current state (Dec 2026): the invitation is hidden.** The site root `index.html` is now the
+> guest **photo upload page** (links to the Dropbox file request). The invitation page is archived,
+> unchanged, at `_respaldo/index.html` (the leading `_` keeps GitHub Pages/Jekyll from publishing it).
+> **To bring the invitation back:** move `_respaldo/index.html` back to `index.html`, and move the
+> upload page to `fotos/index.html` (change its `assets/` paths to `../assets/`). Everything below
+> about `.card`, `.side` and `.hot` describes the archived invitation page.
+
 ## What this is
 
 A one-page, static, responsive invitation website. No build step, no framework,
@@ -11,13 +18,13 @@ no JS. Deployed as plain files (e.g. GitHub Pages at `/XVinv/`).
 
 ```
 XVinv/
-├── index.html            # the invitation page (HTML + inline <style>)
+├── index.html            # LANDING PAGE: guest photo upload → Dropbox file request (noindex)
+├── _respaldo/index.html  # the invitation page, archived/hidden (see note above)
 ├── confirmar.html        # "Confirmaciones cerradas" message (RSVPs are closed)
 ├── _respaldo/confirmar.html  # backup of the working RSVP form; the leading _ keeps
 │                         #   GitHub Pages (Jekyll) from publishing it. To reopen RSVPs,
 │                         #   copy it back over confirmar.html and re-add the hotspot.
-├── fotos/index.html      # guest photo upload page → Dropbox file request. Hidden on purpose:
-│                         #   not linked from any page, noindex. Shared by its URL /XVinv/fotos/
+├── fotos/index.html      # redirect to the site root (old address of the upload page)
 ├── regalos.html          # gift list gallery (thumbnails in assets/regalos/, logos in assets/logos/)
 ├── CLAUDE.md             # this file (copy/rename to AGENTS.md if your tool wants that)
 └── assets/
